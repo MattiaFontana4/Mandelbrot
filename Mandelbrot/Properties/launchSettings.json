@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Mandelbrot (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "Mandelbrot (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
