@@ -45,7 +45,7 @@ namespace Mandelbrot.Rendering
 			this.Buffer = raster.ToByteArray();
 		}
 
-        private byte[] GetEmptyBuffer() 
+        public byte[] GetEmptyBuffer() 
         {
             byte[] emptyBuffer = new byte[GetBufferDim()];
 

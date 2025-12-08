@@ -30,9 +30,7 @@ namespace Mandelbrot
     /// </summary>
     public sealed partial class MainWindow : Window
     {
-		private FractalRenderer fractalRenderer;
-
-		private CanvasBitmap bitmap;
+		PixelShaderEffect pixelShader;
 
 
 		public MainWindow()
@@ -41,7 +39,11 @@ namespace Mandelbrot
 
 			CanvasAnimatedControl control = this.animatedControl;
 
-			fractalRenderer = new FractalRenderer((int)control.ActualWidth, (int)control.ActualHeight, 4);
+			var currentPath = Directory.GetCurrentDirectory();
+
+			var shaderBytes = File.ReadAllBytes("C:\\Users\\mattia.fontana\\source\\repos\\Mandelbrot\\Mandelbrot\\Rendering\\Mandelbrot.bin");
+
+			pixelShader = new PixelShaderEffect(shaderBytes);
 
 
 		}
@@ -53,30 +55,27 @@ namespace Mandelbrot
 
         private void CanvasAnimatedControl_CreateResources(Microsoft.Graphics.Canvas.UI.Xaml.CanvasAnimatedControl sender, Microsoft.Graphics.Canvas.UI.CanvasCreateResourcesEventArgs args)
         {
-			fractalRenderer.BuildBuffer();
+			CanvasAnimatedControl control = this.animatedControl;
 
-			bitmap = CanvasBitmap.CreateFromBytes(sender.Device, fractalRenderer.Buffer,
-				fractalRenderer.PixelWidth, fractalRenderer.PixelHeight, Windows.Graphics.DirectX.DirectXPixelFormat.B8G8R8A8UIntNormalized);
+			pixelShader.Properties["scale"] = 0.5f;
+			pixelShader.Properties["translate"] = new Vector2(-0.5f, 0.0f);
+			pixelShader.Properties["maxIter"] = 200;
+			pixelShader.Properties["hueShift"] = 0.5f;
+
+
 		}
 
         private void CanvasAnimatedControl_Draw(Microsoft.Graphics.Canvas.UI.Xaml.ICanvasAnimatedControl sender, Microsoft.Graphics.Canvas.UI.Xaml.CanvasAnimatedDrawEventArgs args)
         {
-
-			CanvasCommandList cl = new CanvasCommandList(sender); 
-			CanvasAnimatedControl control = (CanvasAnimatedControl)sender;
-
-
 			args.DrawingSession.Clear(Microsoft.UI.Colors.Black);
 
-			Rect destination = new Rect(0, 0, fractalRenderer.PixelWidth, fractalRenderer.PixelHeight);
-			args.DrawingSession.DrawImage(bitmap, destination);
+			args.DrawingSession.DrawImage(pixelShader);
 		}
 
         private void CanvasAnimatedControl_SizeChanged(object sender, SizeChangedEventArgs e)
         {
 			CanvasAnimatedControl control = (CanvasAnimatedControl)sender;
 
-			fractalRenderer.SetPixelDimensions((int)control.ActualWidth, (int)control.ActualHeight);
 		}
 
         private void CanvasAnimatedControl_Loading(FrameworkElement sender, object args)
@@ -86,13 +85,7 @@ namespace Mandelbrot
 
         private void animatedControl_Update(ICanvasAnimatedControl sender, CanvasAnimatedUpdateEventArgs args)
         {
-
-
-			// Here you would normally update the fractalRenderer.Buffer with new pixel data
-			fractalRenderer.Update();
-
-			bitmap.SetPixelBytes(fractalRenderer.Buffer);
-
+			CanvasAnimatedControl control = (CanvasAnimatedControl)sender;
 		}
 	}
 }
