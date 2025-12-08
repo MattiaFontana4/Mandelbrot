@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -9,7 +10,7 @@ namespace Mandelbrot.Model
     public class Pixel
     {
         private byte r; 
-        private byte g; 
+        private byte g;
         private byte b; 
         private byte a;
 
@@ -29,6 +30,14 @@ namespace Mandelbrot.Model
         public byte G { get { return g; } set { g = value; } }
         public byte B { get { return b; } set { b = value; } }
         public byte A { get { return a; } set { a = value; } }
+
+        public void SetFrom(Color color)
+        {
+            this.r = color.R;
+            this.g = color.G;
+            this.b = color.B;
+            this.a = color.A;
+		}
 
         public byte[] GetBytes()
         {

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -10,7 +11,7 @@ namespace Mandelbrot.Model.Interface
     {
         public string Name { get; }
 
-		public Pixel GetPixel(double x, double y);
+		public Color GetColor(double x, double y, ColorGradient g);
 
         public (double minX, double maxX, double minY, double maxY) GetDefaultViewPort();
 

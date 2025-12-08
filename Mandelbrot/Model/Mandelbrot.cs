@@ -1,6 +1,7 @@
 ﻿using Mandelbrot.Model.Interface;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Numerics;
 using System.Text;
@@ -14,7 +15,7 @@ namespace Mandelbrot.Model
         {
         }
 
-        private int maxIterations = 500;
+        private int maxIterations = 5;
         public int MaxIterations { get => maxIterations; set => maxIterations = value; }
 
         public string Name => "Mandelbrot";
@@ -24,45 +25,16 @@ namespace Mandelbrot.Model
             throw new NotImplementedException();
         }
 
-        public Pixel GetPixel(double x, double y)
+        public Color GetColor(double x, double y, ColorGradient g)
         {
-            var calculated = ComputeMandelbrot(x, y);
+			var ratio = ComputeMandelbrot(x, y);
 
-			var scape = calculated.Item2;
-			var ratio = calculated.Item1;
+            Color result = g.GetColor(ratio);
 
-			Pixel result = null;
-
-			if (ratio < 1.0)
-            {
-
-                byte red = (byte)(Math.Abs(scape * ratio) * 255 * 20);
-
-				result = new Pixel
-				{
-					R = red,
-					G = 255,
-					B = red,
-					A = 100
-				};
-			}
-            else
-            {
-				result = new Pixel
-				{
-					R = 0,
-					G = 0,
-					B = 0,
-					A = 255
-				};
-			}
-
-
-            return result;
-
+			return result;
         }
 
-        private (double,double) ComputeMandelbrot(double real, double imag)
+        private double ComputeMandelbrot(double real, double imag)
         {
             var c = new Complex(real, imag);
 
@@ -75,10 +47,9 @@ namespace Mandelbrot.Model
                 iterations++;
             }
 
-            double escape = z.Magnitude - 2.0;
             double ratio = (double)iterations / maxIterations;
 
-			return (ratio, escape);
+			return ratio;
         }
     }
 }
