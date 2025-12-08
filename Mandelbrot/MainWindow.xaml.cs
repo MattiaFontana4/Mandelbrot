@@ -3,6 +3,7 @@ using Microsoft.Graphics.Canvas;
 using Microsoft.Graphics.Canvas.Effects;
 using Microsoft.Graphics.Canvas.Geometry;
 using Microsoft.Graphics.Canvas.UI.Xaml;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -30,8 +31,17 @@ namespace Mandelbrot
     /// </summary>
     public sealed partial class MainWindow : Window
     {
-		PixelShaderEffect pixelShader;
+		private PixelShaderEffect pixelShader;
 
+        private Vector2 actualPosition;
+
+        private bool pointerHolded;
+
+        private float zoom;
+
+        private Point lastPoint;
+
+        private readonly float defaultScale;
 
 		public MainWindow()
         {
@@ -45,7 +55,13 @@ namespace Mandelbrot
 
 			pixelShader = new PixelShaderEffect(shaderBytes);
 
+			actualPosition = new Vector2(-20.0f, -5.0f);
 
+            pointerHolded = false;
+
+            defaultScale = 0.02f;
+
+            zoom = 1;
 		}
 
         private void CanvasControl_Unloaded(object sender, RoutedEventArgs e)
@@ -57,8 +73,8 @@ namespace Mandelbrot
         {
 			CanvasAnimatedControl control = this.animatedControl;
 
-			pixelShader.Properties["scale"] = 0.5f;
-			pixelShader.Properties["translate"] = new Vector2(-0.5f, 0.0f);
+			pixelShader.Properties["scale"] = defaultScale / zoom;
+			pixelShader.Properties["translate"] = actualPosition;
 			pixelShader.Properties["maxIter"] = 200;
 			pixelShader.Properties["hueShift"] = 0.5f;
 
@@ -86,6 +102,112 @@ namespace Mandelbrot
         private void animatedControl_Update(ICanvasAnimatedControl sender, CanvasAnimatedUpdateEventArgs args)
         {
 			CanvasAnimatedControl control = (CanvasAnimatedControl)sender;
+
+			pixelShader.Properties["translate"] = actualPosition;
+			pixelShader.Properties["scale"] = defaultScale / zoom;
+
+			pixelShader.Properties["maxIter"] = 200 + 100 * (int)Math.Log10(zoom * 2);
+		}
+
+        private void animatedControl_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
+        {
+			CanvasAnimatedControl control = (CanvasAnimatedControl)sender;
+			var wheelDelta = e.GetCurrentPoint((UIElement)sender).Properties.MouseWheelDelta;
+
+            if (wheelDelta != 0)
+            {
+                float ticks = wheelDelta / 120;
+
+                float zoomdelta = 1.1f;
+                float oldzoom = zoom;
+
+                if (ticks > 0)
+                {
+                    for (int i = 0; i < ticks; i++)
+                    {
+                        zoom *= zoomdelta;
+                    }
+                }
+                else
+                {
+                    ticks = Math.Abs(ticks);
+					for (int i = 0; i < ticks; i++)
+					{
+						zoom /= zoomdelta;
+					}
+				}
+
+                float rapporto = zoom / oldzoom;
+                // se rapporto > 1 lo zoom è aumentato
+                float zoomDifference = zoom - oldzoom;
+                // se zoomDifference > 0 lo zoom è aumentato
+
+                Vector2 screen = control.ActualSize;
+                float realScale = defaultScale / zoom;
+
+                // Calcola il centro dello schermo in coordinate pixel
+                Vector2 screenCenter = screen * 0.5f;
+
+                // Calcola la posizione del centro in coordinate Mandelbrot prima e dopo lo zoom
+                Vector2 centerBefore = actualPosition + screenCenter * (defaultScale / oldzoom);
+                Vector2 centerAfter = actualPosition + screenCenter * realScale;
+
+                // Aggiorna la posizione in modo che il centro rimanga fisso
+                actualPosition += centerBefore - centerAfter;
+            }
+
+		}
+
+        private void animatedControl_PointerPressed(object sender, PointerRoutedEventArgs e)
+        {
+
+            var p = e.GetCurrentPoint((UIElement)sender);
+
+            if (p != null && p.Properties.IsLeftButtonPressed)
+            {
+                lastPoint = p.Position;
+                pointerHolded = true;
+			}
+
+
+
+		}
+
+        private void animatedControl_PointerMoved(object sender, PointerRoutedEventArgs e)
+        {
+			CanvasAnimatedControl control = (CanvasAnimatedControl)sender;
+
+			var p = e.GetCurrentPoint((UIElement)sender);
+
+			if (pointerHolded)
+            {
+                var actualPoint = p.Position;
+
+                if (actualPoint != lastPoint) 
+                {
+                    Vector2 lastPointVector = lastPoint.ToVector2();
+                    Vector2 actualPointVector = actualPoint.ToVector2();
+                    Vector2 windowVector = control.ActualSize;
+
+					Vector2 transformRelativeToScreen = (lastPointVector - actualPointVector);
+
+                    Vector2 transform = transformRelativeToScreen * defaultScale / zoom;
+
+                    actualPosition = actualPosition + transform;
+
+                    lastPoint = actualPoint;
+                }
+            }
+		}
+
+        private void animatedControl_PointerReleased(object sender, PointerRoutedEventArgs e)
+        {
+            pointerHolded = false;
+		}
+
+        private void animatedControl_PointerExited(object sender, PointerRoutedEventArgs e)
+        {
+
 		}
 	}
 }

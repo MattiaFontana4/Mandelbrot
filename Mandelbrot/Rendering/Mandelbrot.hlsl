@@ -40,10 +40,14 @@ float3 HSVtoRGB(float h, float s, float v)
 // Entry-point del pixel shader (macro D2D)
 D2D_PS_ENTRY(main)
 {
-    // Posizione corrente in scena (DIPs)
+// Posizione corrente in scena (DIPs)
 float2 pos = D2DGetScenePosition().xy;
 
-    // Mappatura DIPs → piano complesso: c = translate + pos * scale
+// pos contiene la scena in pixels.
+
+
+
+// Mappatura DIPs → piano complesso: c = translate + pos * scale
 float2 c = translate + pos * scale;
 
     // Iterazione: z_{n+1} = z_n^2 + c, z0 = 0
@@ -54,19 +58,32 @@ float zy2 = 0.0;
 const float escape2 = 4.0; // r^2 con r=2
 int n = 0;
 
-    [loop]
+
+     [loop]
     for (n = 0; n < maxIter && (zx2 + zy2) <= escape2; n++)
     {
-float zx = z.x;
-float zy = z.y;
 
-float new_zx = zx2 - zy2 + c.x;
-float new_zy = 2.0 * zx * zy + c.y;
 
-        z = float2(new_zx, new_zy);
-        zx2 = z.x * z.x;
-        zy2 = z.y * z.y;
+
+
+         float zx = z.x;
+         float zy = z.y;
+
+
+
+         float new_zx = zx2 - zy2 + c.x;
+         float new_zy = 2.0 * zx * zy + c.y;
+
+
+
+         z = float2(new_zx, new_zy);
+
+
+         zx2 = z.x * z.x;
+         zy2 = z.y * z.y;
+
     }
+
 
     // Colorazione smooth: n + 1 - log2(log(|z|))
 float t;

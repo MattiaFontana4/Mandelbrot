@@ -21,6 +21,12 @@
 			                                SizeChanged="CanvasAnimatedControl_SizeChanged" 
 													  Loading="CanvasAnimatedControl_Loading"
 													  Draw="CanvasAnimatedControl_Draw" ClearColor="CornflowerBlue" 
-													  Unloaded="CanvasControl_Unloaded" CreateResources="CanvasAnimatedControl_CreateResources"/>
+													  Unloaded="CanvasControl_Unloaded" CreateResources="CanvasAnimatedControl_CreateResources"
+													  PointerWheelChanged="animatedControl_PointerWheelChanged"
+													  PointerPressed="animatedControl_PointerPressed"
+													  PointerMoved="animatedControl_PointerMoved"
+													  PointerReleased="animatedControl_PointerReleased"
+													  PointerExited="animatedControl_PointerExited"
+													  />
 	</Grid>
 </Window>
